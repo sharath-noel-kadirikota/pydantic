@@ -535,7 +535,8 @@ def _decorator_infos_for_class(
     res = DecoratorInfos()
     to_replace: list[tuple[str, Any]] = []
 
-    for var_name, var_value in vars(typ).items():
+    # Iterate over a snapshot: the class namespace may be mutated concurrently (e.g. lazy annotation caching).
+    for var_name, var_value in list(vars(typ).items()):
         if isinstance(var_value, PydanticDescriptorProxy):
             info = var_value.decorator_info
             if isinstance(info, ValidatorDecoratorInfo):
